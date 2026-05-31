@@ -1,0 +1,1586 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Dashboard Saldo Kapten — Nexus Edition</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&family=Oxanium:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg: #060b12;
+  --surface: #0d1520;
+  --surface2: #111c2a;
+  --border: rgba(0,200,255,0.12);
+  --border2: rgba(0,200,255,0.25);
+  --cyan: #00c8ff;
+  --cyan-dim: rgba(0,200,255,0.15);
+  --gold: #f5c842;
+  --gold-dim: rgba(245,200,66,0.15);
+  --red: #ff3355;
+  --red-dim: rgba(255,51,85,0.15);
+  --green: #00e87a;
+  --green-dim: rgba(0,232,122,0.12);
+  --orange: #ff8c00;
+  --text: #cde8ff;
+  --text2: #6a90b0;
+  --text3: #3a5570;
+  --glow-cyan: 0 0 20px rgba(0,200,255,0.4);
+  --glow-red: 0 0 20px rgba(255,51,85,0.5);
+  --glow-gold: 0 0 20px rgba(245,200,66,0.4);
+  --glow-green: 0 0 20px rgba(0,232,122,0.4);
+}
+
+*{box-sizing:border-box;margin:0;padding:0;}
+
+html{scroll-behavior:smooth;}
+
+body{
+  font-family:'Rajdhani',system-ui,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* Animated bg grid */
+body::before{
+  content:'';
+  position:fixed;
+  inset:0;
+  background-image:
+    linear-gradient(rgba(0,200,255,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,200,255,0.04) 1px, transparent 1px);
+  background-size:50px 50px;
+  pointer-events:none;
+  z-index:0;
+  animation:gridShift 20s linear infinite;
+}
+
+@keyframes gridShift{
+  0%{background-position:0 0;}
+  100%{background-position:50px 50px;}
+}
+
+body::after{
+  content:'';
+  position:fixed;
+  top:-50%;
+  left:-20%;
+  width:60%;
+  height:200%;
+  background:radial-gradient(ellipse, rgba(0,200,255,0.04) 0%, transparent 60%);
+  pointer-events:none;
+  z-index:0;
+  animation:auroraMove 15s ease-in-out infinite alternate;
+}
+
+@keyframes auroraMove{
+  0%{transform:translateY(0) rotate(0deg);}
+  100%{transform:translateY(5%) rotate(5deg);}
+}
+
+.container{
+  position:relative;
+  z-index:1;
+  max-width:1500px;
+  margin:0 auto;
+  padding:24px;
+}
+
+/* ---- HEADER ---- */
+.top-bar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:4px;
+  padding-bottom:16px;
+  border-bottom:1px solid var(--border2);
+  gap:16px;
+  flex-wrap:wrap;
+}
+
+.brand{
+  display:flex;
+  align-items:center;
+  gap:16px;
+}
+
+.brand-icon{
+  width:48px;height:48px;
+  background:linear-gradient(135deg, var(--cyan), #0060ff);
+  border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:24px;
+  box-shadow:var(--glow-cyan);
+  flex-shrink:0;
+}
+
+.brand-text{}
+.logo{
+  font-family:'Oxanium',sans-serif;
+  font-size:28px;
+  font-weight:800;
+  letter-spacing:3px;
+  background:linear-gradient(90deg, var(--cyan) 0%, #80e8ff 50%, var(--gold) 100%);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
+  text-transform:uppercase;
+  line-height:1;
+}
+
+.logo-sub{
+  font-size:11px;
+  color:var(--text2);
+  letter-spacing:2px;
+  text-transform:uppercase;
+  margin-top:2px;
+  font-family:'Share Tech Mono',monospace;
+}
+
+.top-right{
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
+.live-badge{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  background:rgba(0,232,122,0.08);
+  border:1px solid rgba(0,232,122,0.3);
+  border-radius:20px;
+  padding:6px 14px;
+  font-family:'Share Tech Mono',monospace;
+  font-size:12px;
+  color:var(--green);
+}
+
+.live-dot{
+  width:8px;height:8px;
+  background:var(--green);
+  border-radius:50%;
+  box-shadow:var(--glow-green);
+  animation:blink 1.2s ease-in-out infinite;
+}
+
+@keyframes blink{
+  0%,100%{opacity:1;transform:scale(1);}
+  50%{opacity:0.4;transform:scale(0.8);}
+}
+
+.clock{
+  font-family:'Share Tech Mono',monospace;
+  font-size:13px;
+  color:var(--cyan);
+  background:var(--cyan-dim);
+  border:1px solid var(--border2);
+  border-radius:8px;
+  padding:6px 12px;
+  letter-spacing:1px;
+}
+
+/* ---- CONTROLS ---- */
+.controls-bar{
+  display:flex;
+  gap:10px;
+  margin:20px 0;
+  flex-wrap:wrap;
+  align-items:center;
+}
+
+.ctrl{
+  background:rgba(13,21,32,0.8);
+  border:1px solid var(--border2);
+  border-radius:8px;
+  padding:9px 14px;
+  color:var(--text);
+  font-family:'Rajdhani',sans-serif;
+  font-size:14px;
+  font-weight:500;
+  transition:all 0.25s;
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+  min-width:180px;
+}
+
+.ctrl:focus{
+  outline:none;
+  border-color:var(--cyan);
+  box-shadow:var(--glow-cyan);
+  background:rgba(0,200,255,0.05);
+}
+
+.ctrl::placeholder{color:var(--text3);}
+
+select.ctrl{cursor:pointer;}
+select.ctrl option{background:#0d1520;color:var(--text);}
+
+.btn-refresh{
+  background:linear-gradient(135deg, var(--cyan), #0060ff);
+  color:#fff;
+  padding:9px 18px;
+  border-radius:8px;
+  border:none;
+  font-family:'Oxanium',sans-serif;
+  font-weight:700;
+  font-size:13px;
+  letter-spacing:1px;
+  cursor:pointer;
+  box-shadow:var(--glow-cyan);
+  transition:all 0.25s;
+  text-transform:uppercase;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  white-space:nowrap;
+}
+
+.btn-refresh:hover{
+  transform:translateY(-2px);
+  box-shadow:0 0 35px rgba(0,200,255,0.6);
+}
+
+.btn-refresh .spin{
+  display:inline-block;
+  transition:transform 0.4s;
+}
+
+.btn-refresh.loading .spin{
+  animation:spinAnim 1s linear infinite;
+}
+
+@keyframes spinAnim{100%{transform:rotate(360deg);}}
+
+/* ---- STAT CARDS ---- */
+.stats-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit, minmax(200px,1fr));
+  gap:16px;
+  margin-bottom:24px;
+}
+
+.stat-card{
+  background:var(--surface);
+  border:1px solid var(--border2);
+  border-radius:12px;
+  padding:20px 22px;
+  position:relative;
+  overflow:hidden;
+  cursor:default;
+  transition:transform 0.2s, box-shadow 0.2s;
+}
+
+.stat-card:hover{
+  transform:translateY(-3px);
+}
+
+.stat-card::before{
+  content:'';
+  position:absolute;
+  top:0;left:0;right:0;
+  height:2px;
+  background:var(--card-accent, var(--cyan));
+  box-shadow:0 0 12px var(--card-accent, var(--cyan));
+}
+
+.stat-card.cyan{--card-accent:var(--cyan);}
+.stat-card.gold{--card-accent:var(--gold);}
+.stat-card.red{--card-accent:var(--red);}
+.stat-card.green{--card-accent:var(--green);}
+
+.stat-card:hover{box-shadow:0 4px 30px rgba(0,200,255,0.15);}
+.stat-card.red:hover{box-shadow:0 4px 30px rgba(255,51,85,0.15);}
+
+.stat-label{
+  font-family:'Share Tech Mono',monospace;
+  font-size:10px;
+  color:var(--text2);
+  letter-spacing:2px;
+  text-transform:uppercase;
+  margin-bottom:12px;
+}
+
+.stat-val{
+  font-family:'Oxanium',sans-serif;
+  font-size:30px;
+  font-weight:800;
+  color:var(--card-accent, var(--cyan));
+  line-height:1;
+  font-variant-numeric:tabular-nums;
+  transition:all 0.4s;
+}
+
+.stat-val.danger{color:var(--red);}
+
+.stat-note{
+  font-size:11px;
+  color:var(--text3);
+  margin-top:8px;
+  font-family:'Share Tech Mono',monospace;
+}
+
+.stat-icon{
+  position:absolute;
+  right:16px;
+  top:16px;
+  font-size:22px;
+  opacity:0.25;
+}
+
+.stat-bar{
+  margin-top:10px;
+  height:3px;
+  background:rgba(255,255,255,0.05);
+  border-radius:3px;
+  overflow:hidden;
+}
+
+.stat-bar-fill{
+  height:100%;
+  background:var(--card-accent, var(--cyan));
+  border-radius:3px;
+  box-shadow:0 0 8px var(--card-accent, var(--cyan));
+  transition:width 0.6s cubic-bezier(0.34,1.56,0.64,1);
+  width:0%;
+}
+
+/* Pulse animation for critical cards */
+.stat-card.pulse-anim{
+  animation:cardPulse 2s ease-in-out infinite;
+}
+
+@keyframes cardPulse{
+  0%,100%{box-shadow:0 0 0 rgba(255,51,85,0);}
+  50%{box-shadow:0 0 25px rgba(255,51,85,0.4);}
+}
+
+/* ---- TABLE SECTIONS ---- */
+.section{
+  background:var(--surface);
+  border:1px solid var(--border2);
+  border-radius:14px;
+  margin-bottom:24px;
+  overflow:hidden;
+}
+
+.section-header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:18px 24px;
+  border-bottom:1px solid var(--border);
+  background:linear-gradient(90deg, rgba(0,200,255,0.05) 0%, transparent 100%);
+}
+
+.section-title{
+  font-family:'Oxanium',sans-serif;
+  font-size:17px;
+  font-weight:700;
+  color:var(--cyan);
+  letter-spacing:2px;
+  text-transform:uppercase;
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+.section-title-icon{
+  width:28px;height:28px;
+  background:var(--cyan-dim);
+  border:1px solid var(--border2);
+  border-radius:6px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;
+}
+
+.section-badge{
+  font-family:'Share Tech Mono',monospace;
+  font-size:11px;
+  padding:4px 10px;
+  border-radius:20px;
+  background:var(--cyan-dim);
+  border:1px solid var(--border2);
+  color:var(--cyan);
+}
+
+.tbl-wrap{overflow-x:auto;}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:13.5px;
+}
+
+thead th{
+  font-family:'Oxanium',sans-serif;
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:1.5px;
+  text-transform:uppercase;
+  color:var(--text2);
+  padding:13px 16px;
+  border-bottom:1px solid var(--border);
+  text-align:left;
+  white-space:nowrap;
+  background:rgba(0,0,0,0.2);
+}
+
+tbody td{
+  padding:13px 16px;
+  border-bottom:1px solid rgba(0,200,255,0.05);
+  vertical-align:middle;
+  transition:background 0.15s;
+}
+
+tbody tr{
+  transition:background 0.15s;
+}
+
+tbody tr:hover td{
+  background:rgba(0,200,255,0.04);
+}
+
+tbody tr:last-child td{border-bottom:none;}
+
+/* Row states */
+tbody tr.row-neg td{background:rgba(255,51,85,0.08);}
+tbody tr.row-neg:hover td{background:rgba(255,51,85,0.13);}
+tbody tr.row-neg{
+  border-left:3px solid var(--red);
+  animation:rowPulse 2s ease-in-out infinite;
+}
+
+tbody tr.row-low td{background:rgba(255,140,0,0.07);}
+tbody tr.row-low{border-left:3px solid var(--orange);}
+
+tbody tr.row-off td{background:rgba(255,51,85,0.05); opacity:0.7;}
+tbody tr.row-off{border-left:3px solid rgba(255,51,85,0.4);}
+
+@keyframes rowPulse{
+  0%,100%{opacity:1;}
+  50%{opacity:0.75;}
+}
+
+.acc-name{
+  font-family:'Rajdhani',sans-serif;
+  font-weight:700;
+  font-size:14px;
+  color:var(--text);
+}
+
+.acc-name .bank-tag{
+  font-size:10px;
+  font-family:'Share Tech Mono',monospace;
+  color:var(--cyan);
+  background:var(--cyan-dim);
+  padding:2px 6px;
+  border-radius:4px;
+  margin-left:6px;
+  vertical-align:middle;
+}
+
+.mono{
+  font-family:'Share Tech Mono',monospace;
+  font-size:12px;
+  color:var(--text2);
+  letter-spacing:0.5px;
+}
+
+.saldo-val{
+  font-family:'Oxanium',sans-serif;
+  font-size:15px;
+  font-weight:700;
+  color:var(--cyan);
+}
+
+.saldo-val.neg{color:var(--red);}
+.saldo-val.low{color:var(--orange);}
+
+.biaya-val{
+  font-family:'Oxanium',sans-serif;
+  font-size:13px;
+  color:var(--text2);
+}
+
+/* Pills */
+.pill{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  padding:4px 10px;
+  border-radius:20px;
+  font-family:'Oxanium',sans-serif;
+  font-size:11px;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:0.5px;
+  white-space:nowrap;
+}
+
+.pill.on{
+  background:rgba(0,232,122,0.12);
+  color:var(--green);
+  border:1px solid rgba(0,232,122,0.3);
+}
+
+.pill.off{
+  background:rgba(255,51,85,0.12);
+  color:var(--red);
+  border:1px solid rgba(255,51,85,0.3);
+  animation:blink 2s ease-in-out infinite;
+}
+
+.pill.kotor{
+  background:rgba(255,51,85,0.1);
+  color:#ff8888;
+  border:1px solid rgba(255,51,85,0.25);
+}
+
+.pill.bersih{
+  background:rgba(0,232,122,0.1);
+  color:#80ffbb;
+  border:1px solid rgba(0,232,122,0.25);
+}
+
+/* Saldo mini bar */
+.saldo-wrap{display:flex;flex-direction:column;gap:4px;}
+.saldo-mini-bar{
+  width:80px;height:3px;
+  background:rgba(255,255,255,0.05);
+  border-radius:3px;
+  overflow:hidden;
+}
+
+.saldo-mini-fill{
+  height:100%;
+  border-radius:3px;
+  background:var(--cyan);
+  transition:width 0.5s ease;
+}
+
+.saldo-mini-fill.neg{background:var(--red);}
+.saldo-mini-fill.low{background:var(--orange);}
+
+/* Edit btn */
+.btn-edit{
+  background:rgba(0,200,255,0.08);
+  border:1px solid rgba(0,200,255,0.25);
+  color:var(--cyan);
+  padding:6px 12px;
+  border-radius:7px;
+  font-family:'Oxanium',sans-serif;
+  font-size:11px;
+  font-weight:700;
+  cursor:pointer;
+  transition:all 0.2s;
+  letter-spacing:0.5px;
+  text-transform:uppercase;
+}
+
+.btn-edit:hover{
+  background:rgba(0,200,255,0.18);
+  box-shadow:var(--glow-cyan);
+  transform:scale(1.05);
+}
+
+/* ---- MODALS ---- */
+.overlay{
+  position:fixed;inset:0;
+  background:rgba(0,0,0,0.85);
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  z-index:9999;
+}
+
+.overlay.active{display:flex;}
+
+.modal{
+  background:linear-gradient(160deg, #0d1520 0%, #060b12 100%);
+  border:1px solid var(--border2);
+  border-radius:16px;
+  padding:28px;
+  width:90%;
+  max-width:680px;
+  max-height:90vh;
+  overflow-y:auto;
+  animation:modalIn 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  position:relative;
+}
+
+.modal::before{
+  content:'';
+  position:absolute;
+  top:0;left:0;right:0;
+  height:2px;
+  background:linear-gradient(90deg, var(--cyan), var(--gold));
+  border-radius:16px 16px 0 0;
+}
+
+@keyframes modalIn{
+  from{transform:scale(0.92) translateY(-20px);opacity:0;}
+  to{transform:scale(1) translateY(0);opacity:1;}
+}
+
+.modal-alert{border-color:rgba(255,51,85,0.4);box-shadow:0 0 60px rgba(255,51,85,0.3);}
+.modal-alert::before{background:linear-gradient(90deg, var(--red), var(--orange));}
+
+.modal-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:22px;
+  padding-bottom:16px;
+  border-bottom:1px solid var(--border);
+}
+
+.modal-heading{
+  font-family:'Oxanium',sans-serif;
+  font-size:20px;
+  font-weight:800;
+  letter-spacing:2px;
+  text-transform:uppercase;
+}
+
+.modal-heading.danger{color:var(--red);}
+.modal-heading.cyan{color:var(--cyan);}
+.modal-heading.gold{color:var(--gold);}
+
+.close-btn{
+  width:34px;height:34px;
+  background:rgba(255,255,255,0.04);
+  border:1px solid var(--border);
+  border-radius:8px;
+  color:var(--text2);
+  font-size:20px;
+  cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all 0.2s;
+}
+
+.close-btn:hover{
+  background:rgba(255,51,85,0.15);
+  border-color:rgba(255,51,85,0.4);
+  color:var(--red);
+}
+
+/* Alert items */
+.alert-item{
+  background:rgba(255,51,85,0.07);
+  border:1px solid rgba(255,51,85,0.25);
+  border-left:3px solid var(--red);
+  border-radius:10px;
+  padding:16px;
+  margin-bottom:12px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+}
+
+.alert-name{
+  font-family:'Oxanium',sans-serif;
+  font-size:15px;
+  font-weight:700;
+  color:var(--red);
+  margin-bottom:6px;
+}
+
+.alert-meta{
+  font-size:12px;
+  color:var(--text2);
+  font-family:'Share Tech Mono',monospace;
+}
+
+.alert-saldo{
+  font-family:'Oxanium',sans-serif;
+  font-size:18px;
+  font-weight:800;
+  color:var(--red);
+  text-align:right;
+  white-space:nowrap;
+}
+
+/* Edit form */
+.form-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+}
+
+.fg{display:flex;flex-direction:column;gap:6px;}
+.fg.full{grid-column:span 2;}
+
+.fg label{
+  font-family:'Oxanium',sans-serif;
+  font-size:11px;
+  font-weight:700;
+  color:var(--text2);
+  letter-spacing:1.5px;
+  text-transform:uppercase;
+}
+
+.fg input, .fg select{
+  background:rgba(0,200,255,0.04);
+  border:1px solid rgba(0,200,255,0.2);
+  border-radius:8px;
+  padding:10px 13px;
+  color:var(--text);
+  font-family:'Share Tech Mono',monospace;
+  font-size:13px;
+  transition:all 0.25s;
+}
+
+.fg input:focus, .fg select:focus{
+  outline:none;
+  border-color:var(--cyan);
+  box-shadow:var(--glow-cyan);
+  background:rgba(0,200,255,0.07);
+}
+
+.fg input[readonly]{opacity:0.6;cursor:not-allowed;}
+
+.fg select option{background:#0d1520;}
+
+.btn-save{
+  background:linear-gradient(135deg, var(--cyan), #0060ff);
+  color:#fff;
+  padding:12px 28px;
+  border-radius:10px;
+  border:none;
+  font-family:'Oxanium',sans-serif;
+  font-weight:800;
+  font-size:14px;
+  letter-spacing:1.5px;
+  cursor:pointer;
+  text-transform:uppercase;
+  transition:all 0.25s;
+  margin-top:6px;
+  box-shadow:var(--glow-cyan);
+}
+
+.btn-save:hover{
+  transform:translateY(-2px);
+  box-shadow:0 0 35px rgba(0,200,255,0.6);
+}
+
+/* Transfer modal */
+.transfer-total{
+  background:var(--cyan-dim);
+  border:2px solid var(--border2);
+  border-radius:10px;
+  padding:16px;
+  text-align:center;
+  margin-bottom:16px;
+}
+
+.transfer-total-label{
+  font-family:'Share Tech Mono',monospace;
+  font-size:11px;
+  color:var(--text2);
+  letter-spacing:2px;
+  margin-bottom:6px;
+}
+
+.transfer-total-val{
+  font-family:'Oxanium',sans-serif;
+  font-size:28px;
+  font-weight:800;
+  color:var(--gold);
+}
+
+.transfer-item{
+  background:rgba(0,232,122,0.05);
+  border:1px solid rgba(0,232,122,0.2);
+  border-radius:10px;
+  padding:13px 16px;
+  margin-bottom:10px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  transition:all 0.2s;
+}
+
+.transfer-item:hover{background:rgba(0,232,122,0.1);}
+
+.transfer-item-name{
+  font-weight:700;
+  font-size:14px;
+  color:var(--text);
+  margin-bottom:3px;
+}
+
+.transfer-item-rekening{
+  font-family:'Share Tech Mono',monospace;
+  font-size:11px;
+  color:var(--text2);
+}
+
+.transfer-item-saldo{
+  font-family:'Oxanium',sans-serif;
+  font-size:16px;
+  font-weight:800;
+  color:var(--green);
+  text-align:right;
+  white-space:nowrap;
+}
+
+/* ---- TOAST ---- */
+.toast-area{
+  position:fixed;
+  bottom:24px;
+  right:24px;
+  z-index:9998;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  align-items:flex-end;
+}
+
+.toast{
+  background:var(--surface2);
+  border:1px solid var(--border2);
+  border-radius:10px;
+  padding:13px 18px;
+  color:var(--text);
+  font-family:'Rajdhani',sans-serif;
+  font-size:14px;
+  font-weight:600;
+  box-shadow:0 4px 24px rgba(0,0,0,0.5);
+  max-width:360px;
+  animation:toastIn 0.3s ease-out;
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+.toast::before{
+  content:'';
+  width:4px;
+  align-self:stretch;
+  border-radius:4px;
+  background:var(--toast-color, var(--cyan));
+  flex-shrink:0;
+}
+
+.toast.warn{--toast-color:var(--orange);}
+.toast.danger{--toast-color:var(--red);}
+.toast.success{--toast-color:var(--green);}
+
+@keyframes toastIn{
+  from{transform:translateX(20px);opacity:0;}
+  to{transform:translateX(0);opacity:1;}
+}
+
+/* ---- EMPTY STATE ---- */
+.empty-state{
+  text-align:center;
+  padding:48px 20px;
+  color:var(--text3);
+  font-family:'Share Tech Mono',monospace;
+  font-size:13px;
+  letter-spacing:1px;
+}
+
+/* ---- SCROLLBAR ---- */
+::-webkit-scrollbar{width:6px;height:6px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:rgba(0,200,255,0.2);border-radius:3px;}
+::-webkit-scrollbar-thumb:hover{background:rgba(0,200,255,0.4);}
+
+/* ---- RESPONSIVE ---- */
+@media(max-width:900px){
+  .stats-grid{grid-template-columns:repeat(2,1fr);}
+  .form-grid{grid-template-columns:1fr;}
+  .fg.full{grid-column:span 1;}
+  .top-bar{gap:12px;}
+}
+
+@media(max-width:600px){
+  .logo{font-size:20px;}
+  .top-right{gap:8px;}
+  .controls-bar{flex-direction:column;align-items:stretch;}
+  .ctrl, .btn-refresh{width:100%;}
+  .stats-grid{grid-template-columns:1fr;}
+  table{font-size:12px;}
+  thead th, tbody td{padding:10px 10px;}
+  .toast-area{bottom:12px;right:12px;left:12px;align-items:stretch;}
+  .toast{max-width:100%;}
+}
+</style>
+</head>
+<body>
+
+<!-- ALERT MODAL -->
+<div class="overlay" id="alertOverlay">
+  <div class="modal modal-alert">
+    <div class="modal-head">
+      <div class="modal-heading danger">⚠ SALDO KRITIKAL</div>
+      <button class="close-btn" id="alertClose">&times;</button>
+    </div>
+    <div id="alertList"></div>
+    <div style="margin-top:16px;text-align:right;">
+      <button class="close-btn" style="width:auto;padding:8px 18px;font-family:'Oxanium';font-size:12px;letter-spacing:1px;" id="alertCloseFooter">TUTUP</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT MODAL -->
+<div class="overlay" id="editOverlay">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-heading cyan">✎ EDIT REKENING</div>
+      <button class="close-btn" id="editClose">&times;</button>
+    </div>
+    <div class="form-grid" id="editForm">
+      <div class="fg full">
+        <label>Nama Rekening</label>
+        <input type="text" id="editNama" readonly>
+      </div>
+      <div class="fg">
+        <label>No. Rekening</label>
+        <input type="text" id="editRekening">
+      </div>
+      <div class="fg">
+        <label>Saldo (Rp)</label>
+        <input type="text" id="editSaldo">
+      </div>
+      <div class="fg">
+        <label>Biaya Harian (Rp)</label>
+        <input type="text" id="editBiaya">
+      </div>
+      <div class="fg">
+        <label>Status</label>
+        <select id="editStatus">
+          <option value="ON">✓ ON</option>
+          <option value="OFF">✗ OFF</option>
+        </select>
+      </div>
+      <div class="fg" style="justify-content:flex-end;align-items:flex-end;">
+        <button class="btn-save" id="editSaveBtn">SIMPAN</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TRANSFER MODAL -->
+<div class="overlay" id="transferOverlay">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-heading gold" id="transferTitle">💳 REKENING KAS</div>
+      <button class="close-btn" id="transferClose">&times;</button>
+    </div>
+    <div style="max-height:420px;overflow-y:auto;padding-right:4px;">
+      <div id="transferList"></div>
+    </div>
+    <div style="margin-top:16px;text-align:right;">
+      <button class="close-btn" style="width:auto;padding:8px 18px;font-family:'Oxanium';font-size:12px;letter-spacing:1px;" id="transferCloseFooter">TUTUP</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST AREA -->
+<div class="toast-area" id="toastArea"></div>
+
+<div class="container">
+  <!-- HEADER -->
+  <div class="top-bar">
+    <div class="brand">
+      <div class="brand-icon">⚡</div>
+      <div class="brand-text">
+        <div class="logo">Dashboard Saldo Kapten</div>
+        <div class="logo-sub">NEXUS EDITION · 101 REKENING WD · LIVE SYNC</div>
+      </div>
+    </div>
+    <div class="top-right">
+      <div class="live-badge">
+        <div class="live-dot"></div>
+        LIVE
+      </div>
+      <div class="clock" id="clock">--:--:--</div>
+    </div>
+  </div>
+
+  <!-- CONTROLS -->
+  <div class="controls-bar">
+    <input id="search" type="search" class="ctrl" placeholder="🔍 Cari nama / rekening...">
+    <select id="accountType" class="ctrl">
+      <option value="all">📊 Semua Rekening</option>
+      <option value="wd">💸 WD Saja</option>
+      <option value="kas">🏦 Bank KAS Saja</option>
+    </select>
+    <select id="wdFilter" class="ctrl">
+      <option value="all">Semua WD</option>
+      <option value="kotor">WD Kotor (15)</option>
+      <option value="bersih">WD Bersih (86)</option>
+    </select>
+    <select id="kasFilter" class="ctrl" style="display:none">
+      <option value="all">Semua KAS</option>
+      <option value="kotor">KAS Kotor</option>
+      <option value="bersih">KAS Bersih</option>
+    </select>
+    <select id="viewFilter" class="ctrl">
+      <option value="all">Semua Status</option>
+      <option value="on">Hanya ON</option>
+      <option value="off">Hanya OFF</option>
+    </select>
+    <button class="btn-refresh" id="refreshBtn">
+      <span class="spin">⟳</span> REFRESH DATA
+    </button>
+  </div>
+
+  <!-- STAT CARDS -->
+  <div class="stats-grid">
+    <div class="stat-card cyan" id="cardTotal">
+      <div class="stat-label" id="totalLabel">TOTAL SALDO AKTIF</div>
+      <div class="stat-val" id="totalSaldo">Rp 0</div>
+      <div class="stat-note">Rekening ON saja</div>
+      <div class="stat-icon">💰</div>
+      <div class="stat-bar"><div class="stat-bar-fill" id="barTotal"></div></div>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-label">REKENING AKTIF</div>
+      <div class="stat-val" id="countOn">0</div>
+      <div class="stat-note">Status ON</div>
+      <div class="stat-icon">✅</div>
+      <div class="stat-bar"><div class="stat-bar-fill" style="background:var(--green);box-shadow:0 0 8px var(--green)" id="barOn"></div></div>
+    </div>
+    <div class="stat-card gold" id="cardLow">
+      <div class="stat-label">SALDO HAMPIR HABIS</div>
+      <div class="stat-val" id="countLow">0</div>
+      <div class="stat-note">≤ Rp 2.000.000</div>
+      <div class="stat-icon">⚠️</div>
+      <div class="stat-bar"><div class="stat-bar-fill" style="background:var(--gold);box-shadow:0 0 8px var(--gold)" id="barLow"></div></div>
+    </div>
+    <div class="stat-card red" id="cardNeg" style="display:none">
+      <div class="stat-label">SALDO MINUS</div>
+      <div class="stat-val" id="countNeg">0</div>
+      <div class="stat-note">Perlu top-up!</div>
+      <div class="stat-icon">🔴</div>
+      <div class="stat-bar"><div class="stat-bar-fill" style="background:var(--red);box-shadow:0 0 8px var(--red)" id="barNeg"></div></div>
+    </div>
+  </div>
+
+  <!-- WD TABLE -->
+  <div class="section" id="wdSection">
+    <div class="section-header">
+      <div class="section-title">
+        <div class="section-title-icon">💸</div>
+        DATA REKENING WITHDRAW
+      </div>
+      <div class="section-badge" id="wdCount">0 rekening</div>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Nama Rekening</th>
+            <th>Saldo</th>
+            <th>No. Rekening</th>
+            <th>Biaya Harian</th>
+            <th>Status</th>
+            <th>Tipe WD</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="wdBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- KAS TABLE -->
+  <div class="section" id="kasSection" style="display:none">
+    <div class="section-header">
+      <div class="section-title">
+        <div class="section-title-icon">🏦</div>
+        DATA REKENING BANK KAS
+      </div>
+      <div class="section-badge" id="kasCount">0 rekening</div>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Nama Rekening</th>
+            <th>Saldo</th>
+            <th>No. Rekening</th>
+            <th>Status</th>
+            <th>Tipe KAS</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="kasBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+const API_KEY = "AIzaSyDCHy6x2rebgFUgBmJWZmWXkhw1lupJStE";
+const SPREADSHEET_ID = "1rkGN7U659qbpUfNA0pz-IsDvDLvgpOqm4XXoB8BmieI";
+const SHEET_NAME = "Sheet2";
+const RANGE = `${SHEET_NAME}!A1:E999`;
+
+const WD_KOTOR_NAMES = [
+  "INDRA SEPTIAN","LILIS ERNAWATI","FARIS IMAM BUCHORI","AMELIA WATI WIBISONO","BOBI SAPUTRA",
+  "TJONG ARIH","SHERLY","KUSNADI","RATMI","ALI NURDIN",
+  "PRIYO ARYATNO","ARI ROMAYANTI","ROSIDA","IKAL BUDIAWAN","ADRIL YANSAH"
+];
+
+const KAS_KOTOR_NAMES = [
+  "BANK KAS LAMA KECIL KOTOR BCA G1","BANK KAS LAMA KECIL KOTOR BCA G2",
+  "BANK KAS LAMA KECIL KOTOR BRI G1","BANK KAS BESAR BCA KOTOR G3",
+  "BANK KAS BESAR BCA KOTOR G4","BANK KAS BESAR BCA KOTOR G5",
+  "BANK KAS BESAR BCA KOTOR G6","BANK KAS KOTOR DANAMON"
+];
+
+let allAccounts = [];
+let maxSaldo = 1;
+let shouldAlert = false;
+
+// Clock
+function updateClock(){
+  const now = new Date();
+  document.getElementById('clock').textContent = now.toLocaleTimeString('id-ID',{hour12:false});
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// Formatting
+function fmtIDR(n){
+  const neg = n < 0;
+  const abs = Math.abs(n);
+  const f = new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',minimumFractionDigits:0}).format(abs);
+  return neg ? '-'+f : f;
+}
+
+function parseNum(v){
+  if(v==null) return 0;
+  const s = String(v).trim();
+  const neg = s.includes('-');
+  const n = Number(s.replace(/[^0-9]/g,''));
+  return isNaN(n) ? 0 : neg ? -n : n;
+}
+
+function isWdKotor(name){
+  return WD_KOTOR_NAMES.some(k => name.toUpperCase().includes(k));
+}
+function isKasKotor(name){
+  return KAS_KOTOR_NAMES.some(k => name.toUpperCase().includes(k.toUpperCase()));
+}
+
+// Toast
+function toast(msg, type='info'){
+  const area = document.getElementById('toastArea');
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.textContent = msg;
+  area.appendChild(el);
+  setTimeout(()=>{
+    el.style.opacity='0';el.style.transform='translateX(20px)';el.style.transition='all 0.3s';
+    setTimeout(()=>el.remove(), 350);
+  }, 4500);
+}
+
+// Fetch
+async function fetchData(){
+  const url = `https://sheets.googleapis.com/v4/spreadsheets/${SPREADSHEET_ID}/values/${encodeURIComponent(RANGE)}?key=${API_KEY}`;
+  const res = await fetch(url);
+  if(!res.ok) throw new Error('HTTP '+res.status);
+  const json = await res.json();
+  return json.values || [];
+}
+
+// Modals
+function openModal(id){document.getElementById(id).classList.add('active');}
+function closeModal(id){document.getElementById(id).classList.remove('active');}
+
+['alertOverlay','editOverlay','transferOverlay'].forEach(id=>{
+  document.getElementById(id).addEventListener('click', e=>{
+    if(e.target.id === id) closeModal(id);
+  });
+});
+
+document.getElementById('alertClose').onclick = ()=>closeModal('alertOverlay');
+document.getElementById('alertCloseFooter').onclick = ()=>closeModal('alertOverlay');
+document.getElementById('editClose').onclick = ()=>closeModal('editOverlay');
+document.getElementById('transferClose').onclick = ()=>closeModal('transferOverlay');
+document.getElementById('transferCloseFooter').onclick = ()=>closeModal('transferOverlay');
+
+function openEditModal(nama){
+  const acc = allAccounts.find(a=>a.nama===nama);
+  if(!acc) return;
+  document.getElementById('editNama').value = acc.nama;
+  document.getElementById('editRekening').value = acc.rekening;
+  document.getElementById('editSaldo').value = acc.saldo;
+  document.getElementById('editBiaya').value = acc.biaya;
+  document.getElementById('editStatus').value = acc.keterangan;
+  openModal('editOverlay');
+}
+
+document.getElementById('editSaveBtn').onclick = ()=>{
+  const nama = document.getElementById('editNama').value;
+  const acc = allAccounts.find(a=>a.nama===nama);
+  if(acc){
+    acc.rekening = document.getElementById('editRekening').value;
+    acc.saldo = parseNum(document.getElementById('editSaldo').value);
+    acc.biaya = parseNum(document.getElementById('editBiaya').value);
+    acc.keterangan = document.getElementById('editStatus').value;
+    closeModal('editOverlay');
+    toast('✓ Data rekening berhasil diupdate!', 'success');
+    render();
+  }
+};
+
+function openTransferModal(kasType){
+  const kasAccs = allAccounts.filter(a=>
+    a.accountType==='KAS' &&
+    a.kasType?.toUpperCase()===kasType?.toUpperCase() &&
+    a.keterangan==='ON'
+  ).sort((a,b)=>b.saldo-a.saldo);
+
+  const total = kasAccs.reduce((s,a)=>s+a.saldo,0);
+  const typeLabel = kasType==='KOTOR' ? 'KAS KOTOR' : 'KAS BERSIH';
+  document.getElementById('transferTitle').textContent = `💳 ${typeLabel} — UNTUK TRANSFER`;
+
+  const list = document.getElementById('transferList');
+  list.innerHTML = '';
+
+  const totEl = document.createElement('div');
+  totEl.className='transfer-total';
+  totEl.innerHTML=`<div class="transfer-total-label">TOTAL SALDO ${typeLabel}</div><div class="transfer-total-val">${fmtIDR(total)}</div>`;
+  list.appendChild(totEl);
+
+  if(kasAccs.length===0){
+    const empty = document.createElement('div');
+    empty.className='empty-state';
+    empty.textContent=`Tidak ada rekening ${typeLabel} aktif`;
+    list.appendChild(empty);
+  } else {
+    kasAccs.forEach(acc=>{
+      const el = document.createElement('div');
+      el.className='transfer-item';
+      el.innerHTML=`
+        <div>
+          <div class="transfer-item-name">${acc.nama}</div>
+          <div class="transfer-item-rekening">${acc.rekening||'-'}</div>
+        </div>
+        <div class="transfer-item-saldo">${fmtIDR(acc.saldo)}</div>
+      `;
+      list.appendChild(el);
+    });
+  }
+
+  openModal('transferOverlay');
+}
+
+function showAlertModal(negAccs, lowAccs){
+  if(!negAccs.length && !lowAccs.length) return;
+  const list = document.getElementById('alertList');
+  list.innerHTML='';
+
+  negAccs.forEach(acc=>{
+    const el=document.createElement('div');
+    el.className='alert-item';
+    el.innerHTML=`
+      <div>
+        <div class="alert-name">🔴 ${acc.nama}</div>
+        <div class="alert-meta">Rek: ${acc.rekening||'-'} · Status: ${acc.keterangan}</div>
+      </div>
+      <div class="alert-saldo">${fmtIDR(acc.saldo)}</div>
+    `;
+    list.appendChild(el);
+  });
+
+  lowAccs.forEach(acc=>{
+    const el=document.createElement('div');
+    el.className='alert-item';
+    el.innerHTML=`
+      <div>
+        <div class="alert-name" style="color:var(--orange)">⚠ ${acc.nama}</div>
+        <div class="alert-meta">Rek: ${acc.rekening||'-'} · Status: ${acc.keterangan}</div>
+      </div>
+      <div class="alert-saldo" style="color:var(--orange)">${fmtIDR(acc.saldo)}</div>
+    `;
+    list.appendChild(el);
+  });
+
+  openModal('alertOverlay');
+}
+
+// Main render
+async function render(){
+  const refreshBtn = document.getElementById('refreshBtn');
+  refreshBtn.classList.add('loading');
+
+  try {
+    const values = await fetchData();
+    allAccounts=[];
+
+    for(let i=1; i<values.length; i++){
+      const row=values[i];
+      if(!row||!row[0]) continue;
+      const nama=(row[0]||'').trim();
+      const saldo=parseNum(row[1]);
+      const rekening=(row[2]||'').trim();
+      const keterangan=(row[3]||'').toString().trim().toUpperCase();
+      const biaya=parseNum(row[4]);
+
+      const isKas=nama.toUpperCase().includes('BANK KAS');
+      const isWd=nama.toUpperCase().includes('WD')&&!isKas;
+      const accountType=isKas?'KAS':isWd?'WD':'OTHER';
+
+      allAccounts.push({
+        nama,saldo,rekening,keterangan,biaya,
+        accountType,
+        wdType: accountType==='WD' ? (isWdKotor(nama)?'KOTOR':'BERSIH') : null,
+        kasType: accountType==='KAS' ? (isKasKotor(nama)?'KOTOR':'BERSIH') : null,
+      });
+    }
+
+    applyFilters();
+  } catch(err){
+    console.error(err);
+    toast('❌ Gagal refresh: '+err.message, 'danger');
+  } finally {
+    refreshBtn.classList.remove('loading');
+  }
+}
+
+function applyFilters(){
+  const q=(document.getElementById('search').value||'').toLowerCase();
+  const acType=document.getElementById('accountType').value;
+  const wdF=document.getElementById('wdFilter').value;
+  const kasF=document.getElementById('kasFilter').value;
+  const viewF=document.getElementById('viewFilter').value;
+
+  // Visibility
+  document.getElementById('kasFilter').style.display=acType==='kas'?'block':'none';
+  document.getElementById('wdFilter').style.display=acType==='kas'?'none':'block';
+
+  // Stats on active accounts
+  const active=allAccounts.filter(a=>a.keterangan==='ON');
+  const negAccs=active.filter(a=>a.saldo<0);
+  const lowAccs=active.filter(a=>a.accountType==='WD'&&a.saldo>0&&a.saldo<=2000000);
+
+  // Total saldo compute
+  let totalPool=active;
+  if(acType==='wd'){
+    totalPool=totalPool.filter(a=>a.accountType==='WD');
+    if(wdF!=='all') totalPool=totalPool.filter(a=>a.wdType?.toLowerCase()===wdF);
+  } else if(acType==='kas'){
+    totalPool=totalPool.filter(a=>a.accountType==='KAS');
+    if(kasF!=='all') totalPool=totalPool.filter(a=>a.kasType?.toLowerCase()===kasF);
+  }
+  const totalSaldo=totalPool.reduce((s,a)=>s+a.saldo,0);
+  maxSaldo=Math.max(maxSaldo, totalSaldo);
+
+  // Update stat cards
+  let totalLabel='TOTAL SALDO AKTIF';
+  if(acType==='wd'){
+    if(wdF==='kotor') totalLabel='TOTAL WD KOTOR';
+    else if(wdF==='bersih') totalLabel='TOTAL WD BERSIH';
+    else totalLabel='TOTAL SALDO WD';
+  } else if(acType==='kas'){
+    if(kasF==='kotor') totalLabel='TOTAL KAS KOTOR';
+    else if(kasF==='bersih') totalLabel='TOTAL KAS BERSIH';
+    else totalLabel='TOTAL SALDO KAS';
+  }
+  document.getElementById('totalLabel').textContent=totalLabel;
+
+  const totalEl=document.getElementById('totalSaldo');
+  totalEl.textContent=fmtIDR(totalSaldo);
+  totalEl.className='stat-val'+(totalSaldo<0?' danger':'');
+
+  const pct = maxSaldo>0 ? Math.min(100, Math.abs(totalSaldo)/maxSaldo*100) : 0;
+  document.getElementById('barTotal').style.width=pct+'%';
+
+  document.getElementById('countOn').textContent=active.length;
+  document.getElementById('barOn').style.width=Math.min(100,active.length/100*100)+'%';
+
+  document.getElementById('countLow').textContent=lowAccs.length;
+  document.getElementById('barLow').style.width=Math.min(100,lowAccs.length/20*100)+'%';
+  document.getElementById('cardLow').classList.toggle('pulse-anim', lowAccs.length>0);
+
+  document.getElementById('countNeg').textContent=negAccs.length;
+  document.getElementById('cardNeg').style.display=negAccs.length>0?'block':'none';
+  if(negAccs.length>0){
+    document.getElementById('barNeg').style.width=Math.min(100,negAccs.length/10*100)+'%';
+    document.getElementById('cardNeg').classList.add('pulse-anim');
+  }
+
+  // Filter accounts for tables
+  let filtered=[...allAccounts];
+  if(acType==='wd') filtered=filtered.filter(a=>a.accountType==='WD');
+  else if(acType==='kas') filtered=filtered.filter(a=>a.accountType==='KAS');
+
+  if(acType!=='kas' && wdF!=='all') filtered=filtered.filter(a=>a.wdType?.toLowerCase()===wdF);
+  if(acType==='kas' && kasF!=='all') filtered=filtered.filter(a=>a.kasType?.toLowerCase()===kasF);
+
+  if(viewF==='on') filtered=filtered.filter(a=>a.keterangan==='ON');
+  else if(viewF==='off') filtered=filtered.filter(a=>a.keterangan!=='ON');
+
+  if(q) filtered=filtered.filter(a=>a.nama.toLowerCase().includes(q)||a.rekening.toLowerCase().includes(q));
+
+  filtered.sort((a,b)=>{
+    const an=a.saldo<0, bn=b.saldo<0;
+    const al=!an&&a.saldo>0&&a.saldo<=2000000, bl=!bn&&b.saldo>0&&b.saldo<=2000000;
+    if(an&&!bn)return -1; if(!an&&bn)return 1;
+    if(al&&!bl&&!bn)return -1; if(!al&&bl&&!an)return 1;
+    return 0;
+  });
+
+  const wdAccs=filtered.filter(a=>a.accountType==='WD');
+  const kasAccs=filtered.filter(a=>a.accountType==='KAS');
+
+  document.getElementById('wdSection').style.display=wdAccs.length>0?'block':'none';
+  document.getElementById('kasSection').style.display=kasAccs.length>0?'block':'none';
+  document.getElementById('wdCount').textContent=wdAccs.length+' rekening';
+  document.getElementById('kasCount').textContent=kasAccs.length+' rekening';
+
+  renderWd(wdAccs);
+  renderKas(kasAccs);
+
+  // Alerts & toasts
+  if(negAccs.length>0||lowAccs.length>0){
+    let msg='';
+    if(negAccs.length>0&&lowAccs.length>0) msg=`⚠ ${negAccs.length} saldo minus & ${lowAccs.length} saldo rendah`;
+    else if(negAccs.length>0) msg=`🔴 ${negAccs.length} rekening saldo MINUS!`;
+    else msg=`⚠ ${lowAccs.length} rekening hampir habis`;
+    toast(msg, negAccs.length>0?'danger':'warn');
+    if(shouldAlert){
+      showAlertModal(negAccs, lowAccs);
+      shouldAlert=false;
+    }
+  }
+}
+
+function saldoClass(saldo){
+  if(saldo<0) return 'neg';
+  if(saldo>0&&saldo<=2000000) return 'low';
+  return '';
+}
+
+function renderWd(accounts){
+  const tbody=document.getElementById('wdBody');
+  tbody.innerHTML='';
+
+  if(!accounts.length){
+    tbody.innerHTML=`<tr><td colspan="7"><div class="empty-state">// TIDAK ADA DATA //</div></td></tr>`;
+    return;
+  }
+
+  // Get max saldo for mini bars
+  const maxS=Math.max(1,...accounts.map(a=>Math.abs(a.saldo)));
+
+  accounts.forEach(acc=>{
+    const tr=document.createElement('tr');
+    const sc=saldoClass(acc.saldo);
+    const isOff=acc.keterangan!=='ON';
+    if(acc.saldo<0) tr.classList.add('row-neg');
+    else if(isOff) tr.classList.add('row-off');
+    else if(sc==='low') tr.classList.add('row-low');
+
+    const pct=Math.min(100,Math.abs(acc.saldo)/maxS*100);
+    const bankTag=extractBank(acc.nama);
+
+    tr.innerHTML=`
+      <td><span class="acc-name">${acc.nama}${bankTag?`<span class="bank-tag">${bankTag}</span>`:''}</span></td>
+      <td>
+        <div class="saldo-wrap">
+          <span class="saldo-val ${sc}">${fmtIDR(acc.saldo)}</span>
+          <div class="saldo-mini-bar"><div class="saldo-mini-fill ${sc}" style="width:${pct}%"></div></div>
+        </div>
+      </td>
+      <td><span class="mono">${acc.rekening||'-'}</span></td>
+      <td><span class="biaya-val">${acc.biaya?fmtIDR(acc.biaya):'-'}</span></td>
+      <td>${acc.keterangan==='ON'?'<span class="pill on">✓ ON</span>':'<span class="pill off">✗ OFF</span>'}</td>
+      <td>${acc.wdType?`<span class="pill ${acc.wdType.toLowerCase()}">${acc.wdType}</span>`:'-'}</td>
+      <td><button class="btn-edit" onclick="openEditModal('${escQ(acc.nama)}')">✎ EDIT</button></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function renderKas(accounts){
+  const tbody=document.getElementById('kasBody');
+  tbody.innerHTML='';
+
+  if(!accounts.length){
+    tbody.innerHTML=`<tr><td colspan="6"><div class="empty-state">// TIDAK ADA DATA //</div></td></tr>`;
+    return;
+  }
+
+  const sorted=[...accounts].sort((a,b)=>b.saldo-a.saldo);
+  const maxS=Math.max(1,...sorted.map(a=>a.saldo));
+
+  sorted.forEach(acc=>{
+    const tr=document.createElement('tr');
+    const isOff=acc.keterangan!=='ON';
+    if(isOff) tr.classList.add('row-off');
+
+    const pct=Math.min(100,acc.saldo/maxS*100);
+
+    tr.innerHTML=`
+      <td><span class="acc-name">${acc.nama}</span></td>
+      <td>
+        <div class="saldo-wrap">
+          <span class="saldo-val">${fmtIDR(acc.saldo)}</span>
+          <div class="saldo-mini-bar"><div class="saldo-mini-fill" style="width:${pct}%"></div></div>
+        </div>
+      </td>
+      <td><span class="mono">${acc.rekening||'-'}</span></td>
+      <td>${isOff?'<span class="pill off">✗ OFF</span>':'<span class="pill on">✓ ON</span>'}</td>
+      <td>${acc.kasType?`<span class="pill ${acc.kasType.toLowerCase()}">${acc.kasType}</span>`:'-'}</td>
+      <td><button class="btn-edit" onclick="openEditModal('${escQ(acc.nama)}')">✎ EDIT</button></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function extractBank(name){
+  const n=name.toUpperCase();
+  if(n.includes('BCA')) return 'BCA';
+  if(n.includes('BRI')) return 'BRI';
+  if(n.includes('BNI')) return 'BNI';
+  if(n.includes('MANDIRI')) return 'MANDIRI';
+  if(n.includes('CIMB')) return 'CIMB';
+  if(n.includes('DANAMON')) return 'DANAMON';
+  if(n.includes('BSI')) return 'BSI';
+  if(n.includes('SEABANK')) return 'SEABANK';
+  if(n.includes('JAGO')) return 'JAGO';
+  return '';
+}
+
+function escQ(s){return s.replace(/'/g,"\\'");}
+
+// Event listeners
+document.getElementById('refreshBtn').addEventListener('click', ()=>{
+  shouldAlert=true;
+  render();
+  toast('⟳ Mengambil data terbaru...','info');
+});
+
+['search','accountType','wdFilter','kasFilter','viewFilter'].forEach(id=>{
+  document.getElementById(id).addEventListener(id==='search'?'input':'change', applyFilters);
+});
+
+document.getElementById('wdFilter').addEventListener('change', e=>{
+  if(e.target.value!=='all') openTransferModal(e.target.value.toUpperCase());
+});
+
+// Init
+shouldAlert=true;
+render();
+</script>
+</body>
+</html>
